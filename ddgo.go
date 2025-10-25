@@ -2,12 +2,11 @@ package ddgo
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
-	"net"
-	"strings"
 	"time"
-	
+
 	"github.com/PuerkitoBio/goquery"
 )
 
@@ -81,7 +80,7 @@ func QueryWithProxy(query string, maxResult int, proxyUrl string) ([]Result, err
 		ref := ""
 
 		if len(titleNode.Nodes) > 0 && len(titleNode.Nodes[0].Attr) > 2 {
-			ref = getDDGUrl(titleNode.Nodes[0].Attr[2].Val)
+			ref = titleNode.Nodes[0].Attr[2].Val
 		}
 
 		results = append(results[:], Result{title, info, ref})
@@ -89,18 +88,4 @@ func QueryWithProxy(query string, maxResult int, proxyUrl string) ([]Result, err
 	}
 
 	return results, nil
-}
-
-func getDDGUrl(urlStr string) string {
-	trimmed := strings.TrimPrefix(urlStr, "//duckduckgo.com/l/?uddg=")
-	if idx := strings.Index(trimmed, "&rut="); idx != -1 {
-		decodedStr, err := url.PathUnescape(trimmed[:idx])
-		if err != nil {
-			return ""
-		}
-
-		return decodedStr
-	}
-
-	return ""
 }
